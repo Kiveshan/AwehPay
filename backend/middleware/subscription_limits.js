@@ -18,7 +18,7 @@ async function checkSubscriptionLimit(businessId, limitType, currentCount = null
     const subscription = businessData.subscription || {};
     const tierId = subscription.tierId || 'basic';
 
-    // Check if business is on an active 30-day trial
+    // Check if business is on an active trial
     const trialEndDate = subscription.trialEndDate;
     if (trialEndDate) {
       const now = new Date();

@@ -77,7 +77,7 @@ router.get('/', (req, res) => {
     <li>To provide You with news, special offers, and general information about other goods, services and events which We offer that are similar to those that you have already purchased or inquired about unless You have opted not to receive such information.</li>
     <li>To manage Your requests: To attend and manage Your requests to Us.</li>
     <li>For other purposes: We may use Your information for other purposes, such as data analysis, identifying usage trends, determining the effectiveness of our promotional campaigns and to evaluate and improve Our Service, products, services, marketing and your experience.</li>
-    <li>To prevent misuse of services: We collect and process banking details and business information to verify the identity of businesses and to ensure that users do not abuse the 30-day free trial period or violate our Terms of Service.</li>
+    <li>To prevent misuse of services: We collect and process banking details and business information to verify the identity of businesses and to ensure that users do not abuse the free trial period or violate our Terms of Service.</li>
   </ul>
   <p>We may share Your Personal Data in the following situations:</p>
   <ul>
@@ -154,10 +154,10 @@ router.get('/', (req, res) => {
   <h2>Service Plans and Features</h2>
   <p>The AwehBiz Application offers two primary service plans: Basic and Premium.</p>
   <ul>
-    <li>Basic Plan (R300 p/m): Setup is free. Features include Barcode Scanner Access, Low-stock Alerts, Cash Sales, up to 50 Card Payments Daily, Net Profit + Analytics, up to 100 Products, and 15 Services.</li>
-    <li>Premium Plan (R500 p/m): Setup is free. Features include Barcode Scanner Access, Unlimited Card Payments, Daily Breakdown of Products Sold, Full Insights, Unlimited Fixed Expenses, and Unlimited Products and Services. A 30-day free trial of the Premium Tier is available to all new users.</li>
+    <li>Basic Plan (Free): Setup is free. Features include Barcode Scanner Access, Low-stock Alerts, Cash Sales, up to 150 Card Payments Daily, Net Profit + Analytics, up to 100 Products, and 15 Services.</li>
+    <li>Premium Plan (R500 p/m): Setup is free. Features include Barcode Scanner Access, Unlimited Card Payments, Daily Breakdown of Products Sold, Full Insights, Unlimited Fixed Expenses, and Unlimited Products and Services. New users who select the Premium Plan receive a 3-month free trial of the Premium Tier.</li>
   </ul>
-  <p>We may collect and verify Your banking details and business information to authenticate Your business, set up payment processing for card transactions, and to prevent the misuse of the 30-day free trial and other promotional offers.</p>
+  <p>We may collect and verify Your banking details and business information to authenticate Your business, set up payment processing for card transactions, and to prevent the misuse of the free trial and other promotional offers.</p>
 
   <h2>Links to Other Websites</h2>
   <p>Our Service may contain links to other websites that are not operated by Us. If You click on a third party link, You will be directed to that third party's site. We strongly advise You to review the Privacy Policy of every site You visit.</p>
