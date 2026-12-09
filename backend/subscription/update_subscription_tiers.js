@@ -28,11 +28,11 @@ async function updateSubscriptionTiers() {
       {
         name: 'Basic',
         code: 'basic',
-        price: 300,
+        price: 0,
         currency: 'ZAR',
-        billingPeriod: 'monthly',
+        billingPeriod: 'free',
         setupFee: 0,
-        description: 'Essential features for small businesses',
+        description: 'Free forever — essential features for small businesses',
         displayOrder: 1,
         isActive: true,
         isRecommended: false,
@@ -68,6 +68,7 @@ async function updateSubscriptionTiers() {
         isActive: true,
         isRecommended: true,
         features: [
+          '3-Month Free Trial',
           'Barcode Scanner Access',
           'Unlimited Card Payments',
           'Daily Breakdown of Products Sold',
@@ -146,9 +147,9 @@ async function updateSubscriptionTiers() {
 
     console.log('\n✅ Subscription tiers updated successfully!');
     console.log('\nNew tier structure:');
-    console.log('- Basic: R300/month');
+    console.log('- Basic: Free');
     console.log('- Premium: R500/month (Recommended)');
-    console.log('\nNote: A 30 day free trial of Premium is available to all new users.');
+    console.log('\nNote: A 3-month free trial of Premium is available to new users who choose Premium.');
     
   } catch (error) {
     console.error('Error updating subscription tiers:', error);

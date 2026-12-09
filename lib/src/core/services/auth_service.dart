@@ -77,21 +77,19 @@ class AuthService {
     final now = FieldValue.serverTimestamp();
     final selectedTier = draft.selectedTier;
 
+    final trialEnd = selectedTier != null && selectedTier.price > 0
+        ? Timestamp.fromDate(DateTime.now().add(const Duration(days: 90)))
+        : null;
+
     final subscriptionMap = selectedTier != null
         ? {
             'tierId': selectedTier.tierId,
             'tierName': selectedTier.name,
-            'status': selectedTier.price == 0 ? 'active' : 'active',
-            'startedAt': selectedTier.price > 0 ? now : null,
+            'status': 'active',
+            'startedAt': now,
             'expiresAt': null,
-            'nextBillingDate': selectedTier.price == 0
-                ? null
-                : Timestamp.fromDate(
-                    DateTime.now().add(const Duration(days: 30)),
-                  ),
-            'trialEndDate': selectedTier.price > 0
-                ? Timestamp.fromDate(DateTime.now().add(const Duration(days: 30)))
-                : null,
+            'nextBillingDate': trialEnd,
+            'trialEndDate': trialEnd,
             'price': selectedTier.price,
             'currency': selectedTier.currency,
             'billingPeriod': selectedTier.billingPeriod,

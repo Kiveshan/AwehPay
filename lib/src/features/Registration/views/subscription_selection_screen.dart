@@ -112,7 +112,7 @@ class _SubscriptionSelectionScreenState
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'A 30 day free trial of Premium is available to all new users.',
+                        'Basic is free forever. Choose Premium to get 3 months free, then R500/month.',
                         style: TextStyle(
                           fontSize: 12,
                           color: Color(0xFF7B61FF),
