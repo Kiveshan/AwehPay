@@ -189,6 +189,21 @@ class ApiService extends _ApiServiceBase
     return _decodeResponse(response);
   }
 
+  /// Requests a password-reset email. The backend generates the Firebase
+  /// reset link and sends it via SES from our own domain, so the sender is
+  /// noreply@awehpay.co.za rather than Firebase's default address.
+  /// No auth required — the user is by definition signed out.
+  Future<Map<String, dynamic>> forgotPassword({required String email}) async {
+    final headers = await _getHeaders();
+    final response = await _client.post(
+      _uri('/auth/forgot-password'),
+      headers: headers,
+      body: jsonEncode({'email': email}),
+    );
+
+    return _decodeResponse(response);
+  }
+
   /// Pre-flight check run during sign-up, before the Firebase Auth account is
   /// created. Pass whichever fields are known so far — `email` alone for an
   /// early check, plus `bankCode`/`accountNumber` once those are collected —

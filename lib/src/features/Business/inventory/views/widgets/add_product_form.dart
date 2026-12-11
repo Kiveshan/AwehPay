@@ -182,6 +182,7 @@ class AddProductForm extends StatelessWidget {
               label: 'Other Product Category',
               controller: categoryController,
               readOnly: isProductAdded,
+              textCapitalization: TextCapitalization.words,
             ),
           ],
           const SizedBox(height: 18),

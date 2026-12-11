@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
@@ -37,6 +39,9 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
   late final TapGestureRecognizer _termsLinkRecognizer;
   late final TapGestureRecognizer _privacyLinkRecognizer;
   bool _isCheckingEmail = false;
+  Timer? _emailCheckDebounce;
+  int _emailCheckSeq = 0;
+  String? _confirmedAvailableEmail;
 
   @override
   void initState() {
@@ -47,6 +52,7 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
 
   @override
   void dispose() {
+    _emailCheckDebounce?.cancel();
     _fullNameController.dispose();
     _contactNumberController.dispose();
     _emailController.dispose();
@@ -70,6 +76,67 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
     );
   }
 
+  void _validatePersonalDetails() {
+    setState(() {
+      _fullNameError = RegistrationValidator.fullName(
+        _fullNameController.text.trim(),
+      );
+      _phoneNumberError = RegistrationValidator.phoneNumber(
+        _contactNumberController.text.trim(),
+      );
+      _passwordError = RegistrationValidator.password(
+        _passwordController.text,
+      );
+    });
+  }
+
+  void _onEmailChanged(String value) {
+    final email = value.trim();
+    _confirmedAvailableEmail = null;
+    final formatError = RegistrationValidator.email(email);
+
+    if (formatError != null) {
+      _emailCheckDebounce?.cancel();
+      _emailCheckSeq++;
+      setState(() => _emailError = formatError);
+      return;
+    }
+
+    setState(() => _emailError = null);
+    _emailCheckSeq++;
+    _emailCheckDebounce?.cancel();
+    _emailCheckDebounce = Timer(
+      const Duration(milliseconds: 800),
+      _checkEmailAvailability,
+    );
+  }
+
+  Future<void> _checkEmailAvailability() async {
+    final email = _emailController.text.trim();
+    if (RegistrationValidator.email(email) != null) return;
+
+    final seq = ++_emailCheckSeq;
+    try {
+      final eligibility =
+          await ApiService().checkRegistrationEligibility(email: email);
+      if (!mounted ||
+          seq != _emailCheckSeq ||
+          _emailController.text.trim() != email) {
+        return;
+      }
+      if (eligibility['emailAvailable'] == false) {
+        setState(() {
+          _emailError = eligibility['emailError'] as String? ??
+              'This email is already registered';
+        });
+      } else {
+        setState(() => _confirmedAvailableEmail = email);
+      }
+    } catch (_) {
+      // Network hiccup on the check itself — don't block typing on it.
+    }
+  }
+
   Future<void> _handleNext() async {
     final fullName = _fullNameController.text.trim();
     final phoneNumber = _contactNumberController.text.trim();
@@ -90,25 +157,29 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
         _passwordError != null) {
       return;
     }
-
-    setState(() => _isCheckingEmail = true);
-    try {
-      final eligibility =
-          await ApiService().checkRegistrationEligibility(email: email);
-      if (eligibility['emailAvailable'] == false) {
-        setState(() {
-          _emailError = eligibility['emailError'] as String? ??
-              'This email is already registered';
-          _isCheckingEmail = false;
-        });
-        return;
+    // The email was already checked live as the user typed. Only hit the
+    // network again here if that check never completed (e.g. they submitted
+    // before the debounce fired).
+    if (_confirmedAvailableEmail != email) {
+      setState(() => _isCheckingEmail = true);
+      try {
+        final eligibility =
+            await ApiService().checkRegistrationEligibility(email: email);
+        if (eligibility['emailAvailable'] == false) {
+          setState(() {
+            _emailError = eligibility['emailError'] as String? ??
+                'This email is already registered';
+            _isCheckingEmail = false;
+          });
+          return;
+        }
+      } catch (_) {
+        // Network hiccup on the check itself — don't block the wizard on it.
+        // Firebase Auth still rejects a genuinely duplicate email when the
+        // account is actually created at the end of the flow.
       }
-    } catch (_) {
-      // Network hiccup on the check itself — don't block the wizard on it.
-      // Firebase Auth still rejects a genuinely duplicate email when the
-      // account is actually created at the end of the flow.
+      if (mounted) setState(() => _isCheckingEmail = false);
     }
-    setState(() => _isCheckingEmail = false);
 
     registrationDraft.fullName = fullName;
     registrationDraft.phoneNumber = phoneNumber;
@@ -206,6 +277,7 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
                 controller: _fullNameController,
                 suffixIcon: const Icon(Icons.person_outline_rounded, size: 18),
                 errorText: _fullNameError,
+                onChanged: (_) => _validatePersonalDetails(),
               ),
               const SizedBox(height: 18),
               AdminTextField(
@@ -215,6 +287,7 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
                 keyboardType: TextInputType.phone,
                 suffixIcon: const Icon(Icons.phone_outlined, size: 18),
                 errorText: _phoneNumberError,
+                onChanged: (_) => _validatePersonalDetails(),
               ),
               const SizedBox(height: 18),
               AdminTextField(
@@ -224,6 +297,7 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
                 keyboardType: TextInputType.emailAddress,
                 suffixIcon: const Icon(Icons.mail_outline_rounded, size: 18),
                 errorText: _emailError,
+                onChanged: _onEmailChanged,
               ),
               const SizedBox(height: 18),
               AdminTextField(
@@ -245,6 +319,7 @@ class _RegistrationSignUpScreenState extends State<RegistrationSignUpScreen> {
                   },
                 ),
                 errorText: _passwordError,
+                onChanged: (_) => _validatePersonalDetails(),
               ),
               const SizedBox(height: 24),
               _buildConsentCheckbox(

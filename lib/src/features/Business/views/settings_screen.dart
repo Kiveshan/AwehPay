@@ -324,8 +324,6 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
               ),
               const SizedBox(height: 28),
-              const _SectionHeader('Danger Zone', color: Colors.red),
-              const SizedBox(height: 12),
               OutlinedButton.icon(
                 onPressed: _isDisablingAccount ? null : _confirmDisableAccount,
                 icon: _isDisablingAccount

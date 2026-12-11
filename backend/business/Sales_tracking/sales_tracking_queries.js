@@ -202,6 +202,49 @@ router.post('/daily-summary', async (req, res) => {
   }
 });
 
+// ── 2b. Distinct dates that have transactions ───────────────────
+// Powers the date pickers in the app: only days with at least one
+// transaction are selectable instead of an open-ended calendar.
+
+router.post('/sale-dates', async (req, res) => {
+  try {
+    const { idToken } = req.body;
+
+    if (!idToken) {
+      return res.status(400).json({ error: 'idToken is required' });
+    }
+
+    const { businessId } = await getBusinessId(idToken);
+    const businessRef = db.collection('businesses').doc(businessId);
+
+    // Only the saleDate field is needed — select() keeps the payload small
+    // even for businesses with a long transaction history.
+    const snap = await businessRef
+      .collection('transactions')
+      .select('saleDate')
+      .get();
+
+    const dates = new Set();
+    for (const doc of snap.docs) {
+      const saleTs = doc.data().saleDate;
+      if (!saleTs) continue;
+      const d = saleTs.toDate ? saleTs.toDate() : new Date(saleTs);
+      if (Number.isNaN(d.getTime())) continue;
+      dates.add(formatDateKey(d));
+    }
+
+    res.json({
+      success: true,
+      dates: [...dates].sort(),
+    });
+  } catch (error) {
+    res.status(500).json({
+      success: false,
+      error: error.message,
+    });
+  }
+});
+
 // ── 3. List transactions for a date ────────────────────────────
 
 router.post('/transactions', async (req, res) => {

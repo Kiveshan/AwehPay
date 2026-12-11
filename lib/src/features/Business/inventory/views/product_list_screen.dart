@@ -225,7 +225,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                             ),
                           )
                         : ListView.separated(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: const EdgeInsets.only(right: 8, bottom: 24),
                             itemCount: filteredProducts.length,
                             separatorBuilder: (_, __) =>
                                 const SizedBox(height: 16),
@@ -272,7 +272,10 @@ class _ProductListScreenState extends State<ProductListScreen> {
                           ),
               ),
               const SizedBox(height: 18),
-              Row(
+              // Right padding keeps the totals clear of the floating add button.
+              Padding(
+                padding: const EdgeInsets.only(right: 72),
+                child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Expanded(
@@ -313,6 +316,7 @@ class _ProductListScreenState extends State<ProductListScreen> {
                     ),
                   ),
                 ],
+              ),
               ),
             ],
           ),

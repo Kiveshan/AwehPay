@@ -25,11 +25,22 @@ class _BusinessInsightsScreenState extends State<BusinessInsightsScreen> {
   bool _loading = true;
   String? _error;
   Map<String, dynamic>? _analytics;
+  Set<String> _saleDates = {};
 
   @override
   void initState() {
     super.initState();
     _fetchAnalytics();
+    _fetchSaleDates();
+  }
+
+  Future<void> _fetchSaleDates() async {
+    try {
+      final dates = await _api.getSaleDates();
+      if (mounted) setState(() => _saleDates = dates.toSet());
+    } catch (_) {
+      // Non-fatal: fall back to an unrestricted date picker.
+    }
   }
 
   String _toDateParam(DateTime d) =>
@@ -51,11 +62,27 @@ class _BusinessInsightsScreenState extends State<BusinessInsightsScreen> {
   }
 
   Future<void> _pickDate() async {
+    DateTime? firstDate;
+    DateTime? lastDate;
+    if (_saleDates.isNotEmpty) {
+      final sorted = _saleDates.toList()..sort();
+      firstDate = DateTime.parse(sorted.first);
+      lastDate = DateTime.parse(sorted.last);
+      final today = DateTime.now();
+      // initialDate must fall inside the picker's range even when the last
+      // transaction was in the past — non-transaction days stay blocked by
+      // the selectableDayPredicate regardless.
+      if (lastDate.isBefore(today)) lastDate = today;
+    }
+
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      firstDate: firstDate ?? DateTime(2000),
+      lastDate: lastDate ?? DateTime(2100),
+      selectableDayPredicate: _saleDates.isEmpty
+          ? null
+          : (day) => _saleDates.contains(_toDateParam(day)),
     );
     if (picked != null && picked != _selectedDate) {
       setState(() => _selectedDate = picked);

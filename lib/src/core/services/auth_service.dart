@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -193,18 +195,23 @@ class AuthService {
 
     await batch.commit();
 
-    try {
-      await _apiService.createPaystackSubaccount(
-        businessId: businessRef.id,
-        bankAccountId: bankRef.id,
-        businessName: draft.businessName.trim(),
-        bankCode: draft.bankCode.trim(),
-        accountNumber: draft.accountNumber.trim(),
-      );
-    } catch (_) {
-      // Best-effort: registration should still succeed if Paystack is
-      // unavailable. The subaccount can be created later from admin tools.
-    }
+    // Best-effort and deliberately not awaited: the Paystack round-trip was
+    // making account creation feel slow. If it fails (or the app is closed
+    // first), the subaccount can still be created later from admin tools.
+    unawaited(() async {
+      try {
+        await _apiService.createPaystackSubaccount(
+          businessId: businessRef.id,
+          bankAccountId: bankRef.id,
+          businessName: draft.businessName.trim(),
+          bankCode: draft.bankCode.trim(),
+          accountNumber: draft.accountNumber.trim(),
+        );
+      } catch (_) {
+        // Best-effort: registration already succeeded; the subaccount can be
+        // created later from admin tools if this call failed.
+      }
+    }());
   }
 
   String _lastFour(String value) {

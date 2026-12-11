@@ -46,7 +46,7 @@ class AccountCreatedScreen extends StatelessWidget {
               AdminPrimaryButton(
                 label: 'Start',
                 icon: Icons.arrow_forward,
-                onPressed: () => context.go(AppRoutes.adminSignIn),
+                onPressed: () => context.go(AppRoutes.businessHome),
               ),
             ],
           ),
