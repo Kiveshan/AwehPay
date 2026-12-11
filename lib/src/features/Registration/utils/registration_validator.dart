@@ -216,9 +216,10 @@ class RegistrationValidator {
       return 'Branch code is required';
     }
     final digitsOnly = value.replaceAll(RegExp(r'\D'), '');
-    // South African branch codes are typically 6 digits
-    if (digitsOnly.length != 6) {
-      return 'Enter a valid 6-digit branch code';
+    // South African branch codes vary by bank — most are 6 digits, but some
+    // (e.g. Standard Bank) use 4. Accept the 4-6 digit range.
+    if (digitsOnly.length < 4 || digitsOnly.length > 6) {
+      return 'Enter a valid branch code (4-6 digits)';
     }
     return null;
   }

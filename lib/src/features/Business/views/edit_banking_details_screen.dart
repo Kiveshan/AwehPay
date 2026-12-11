@@ -55,6 +55,20 @@ class _EditBankingDetailsScreenState extends State<EditBankingDetailsScreen> {
     _loadCurrentAccount();
   }
 
+  void _validateBankingFields() {
+    setState(() {
+      _accountNumberError = RegistrationValidator.accountNumber(
+        _accountNumberController.text.trim(),
+      );
+      _branchNameError = RegistrationValidator.branchName(
+        _branchNameController.text.trim(),
+      );
+      _branchCodeError = RegistrationValidator.branchCode(
+        _branchCodeController.text.trim(),
+      );
+    });
+  }
+
   @override
   void dispose() {
     _accountNumberController.dispose();
@@ -320,6 +334,7 @@ class _EditBankingDetailsScreenState extends State<EditBankingDetailsScreen> {
                 keyboardType: TextInputType.number,
                 suffixIcon: const Icon(Icons.numbers_outlined, size: 18),
                 errorText: _accountNumberError,
+                onChanged: (_) => _validateBankingFields(),
               ),
               const SizedBox(height: 18),
               const Text(
@@ -364,6 +379,7 @@ class _EditBankingDetailsScreenState extends State<EditBankingDetailsScreen> {
                 controller: _branchNameController,
                 suffixIcon: const Icon(Icons.store_outlined, size: 18),
                 errorText: _branchNameError,
+                onChanged: (_) => _validateBankingFields(),
               ),
               const SizedBox(height: 18),
               AdminTextField(
@@ -373,6 +389,7 @@ class _EditBankingDetailsScreenState extends State<EditBankingDetailsScreen> {
                 keyboardType: TextInputType.number,
                 suffixIcon: const Icon(Icons.code_outlined, size: 18),
                 errorText: _branchCodeError,
+                onChanged: (_) => _validateBankingFields(),
               ),
               const SizedBox(height: 28),
               if (_errorMessage != null)

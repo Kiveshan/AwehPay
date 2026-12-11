@@ -105,6 +105,7 @@ class _EditableOptionFieldState extends State<EditableOptionField> {
                           controller: textEditingController,
                           focusNode: focusNode,
                           readOnly: widget.readOnly,
+                          textCapitalization: TextCapitalization.words,
                           onChanged: (_) {
                             if (_showAll) setState(() => _showAll = false);
                           },

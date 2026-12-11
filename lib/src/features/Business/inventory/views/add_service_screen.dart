@@ -71,6 +71,7 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                             _InputField(
                               label: 'Service Name',
                               controller: _serviceNameController,
+                              textCapitalization: TextCapitalization.words,
                             ),
                             const SizedBox(height: 18),
                             _CategoryDropdown(
@@ -88,6 +89,7 @@ class _AddServiceScreenState extends State<AddServiceScreen> {
                               _InputField(
                                 label: 'Other Service Category',
                                 controller: _otherCategoryController,
+                                textCapitalization: TextCapitalization.words,
                               ),
                             ],
                             const SizedBox(height: 18),
@@ -296,6 +298,7 @@ class _InputField extends StatelessWidget {
     this.spinnerColor,
     this.onIncrement,
     this.onDecrement,
+    this.textCapitalization,
   });
 
   final String label;
@@ -304,6 +307,7 @@ class _InputField extends StatelessWidget {
   final Color? spinnerColor;
   final VoidCallback? onIncrement;
   final VoidCallback? onDecrement;
+  final TextCapitalization? textCapitalization;
 
   @override
   Widget build(BuildContext context) {
@@ -327,6 +331,8 @@ class _InputField extends StatelessWidget {
                 child: TextField(
                   controller: controller,
                   keyboardType: keyboardType,
+                  textCapitalization:
+                      textCapitalization ?? TextCapitalization.none,
                   textAlignVertical: TextAlignVertical.center,
                   decoration: const InputDecoration(
                     border: InputBorder.none,

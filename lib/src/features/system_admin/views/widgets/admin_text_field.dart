@@ -13,6 +13,7 @@ class AdminTextField extends StatelessWidget {
     this.readOnly = false,
     this.alignLabelAbove = false,
     this.errorText,
+    this.onChanged,
     super.key,
   });
 
@@ -27,6 +28,7 @@ class AdminTextField extends StatelessWidget {
   final bool readOnly;
   final bool alignLabelAbove;
   final String? errorText;
+  final ValueChanged<String>? onChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class AdminTextField extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       readOnly: readOnly,
+      onChanged: onChanged,
       style: const TextStyle(color: Colors.black),
       decoration: InputDecoration(
         labelText: alignLabelAbove ? null : label,

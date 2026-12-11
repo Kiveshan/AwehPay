@@ -15,6 +15,7 @@ class InventoryInputField extends StatelessWidget {
     this.onDecrement,
     this.prefixText,
     this.readOnly = false,
+    this.textCapitalization,
   });
 
   final String label;
@@ -29,6 +30,7 @@ class InventoryInputField extends StatelessWidget {
   final VoidCallback? onDecrement;
   final String? prefixText;
   final bool readOnly;
+  final TextCapitalization? textCapitalization;
 
   @override
   Widget build(BuildContext context) {
@@ -69,6 +71,8 @@ class InventoryInputField extends StatelessWidget {
                   controller: controller,
                   keyboardType: keyboardType,
                   readOnly: readOnly,
+                  textCapitalization:
+                      textCapitalization ?? TextCapitalization.none,
                   decoration: const InputDecoration(
                     border: InputBorder.none,
                     contentPadding: EdgeInsets.symmetric(horizontal: 12),

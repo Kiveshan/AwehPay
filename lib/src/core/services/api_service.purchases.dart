@@ -183,6 +183,28 @@ mixin _PurchasesApiMixin on _ApiServiceBase {
     return _decodeResponse(response);
   }
 
+  /// Returns every date (YYYY-MM-DD) on which this business has at least one
+  /// transaction. Used to restrict the sales/analytics date pickers to days
+  /// that actually have data.
+  Future<List<String>> getSaleDates() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) throw Exception('No Firebase user is signed in');
+
+    final idToken = await user.getIdToken();
+    final headers = await _getHeaders();
+    headers['Authorization'] = 'Bearer $idToken';
+
+    final response = await _client.post(
+      _uri('/business/sales/sale-dates'),
+      headers: headers,
+      body: jsonEncode({'idToken': idToken}),
+    );
+
+    final body = _decodeResponse(response);
+    final dates = body['dates'] as List<dynamic>? ?? [];
+    return dates.map((d) => d.toString()).toList();
+  }
+
   Future<Map<String, dynamic>> getTransactions({String? date}) async {
     final user = FirebaseAuth.instance.currentUser;
     if (user == null) throw Exception('No Firebase user is signed in');

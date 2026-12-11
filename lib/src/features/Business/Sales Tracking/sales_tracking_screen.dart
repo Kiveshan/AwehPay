@@ -35,12 +35,26 @@ class _SalesTrackingScreenState extends State<SalesTrackingScreen> {
   Map<String, dynamic> _summary = {};
   Map<String, dynamic> _metrics = {};
   Map<String, dynamic> _trend = {};
+  Set<String> _saleDates = {};
 
   @override
   void initState() {
     super.initState();
     _fetchData();
+    _fetchSaleDates();
   }
+
+  Future<void> _fetchSaleDates() async {
+    try {
+      final dates = await _apiService.getSaleDates();
+      if (mounted) setState(() => _saleDates = dates.toSet());
+    } catch (_) {
+      // Non-fatal: fall back to an unrestricted date picker.
+    }
+  }
+
+  String _dateKey(DateTime date) =>
+      '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}';
 
   bool _isToday(DateTime date) {
     final now = DateTime.now();
@@ -72,11 +86,27 @@ class _SalesTrackingScreenState extends State<SalesTrackingScreen> {
   }
 
   Future<void> _pickDate() async {
+    DateTime? firstDate;
+    DateTime? lastDate;
+    if (_saleDates.isNotEmpty) {
+      final sorted = _saleDates.toList()..sort();
+      firstDate = DateTime.parse(sorted.first);
+      lastDate = DateTime.parse(sorted.last);
+      final today = DateTime.now();
+      // initialDate must fall inside the picker's range even when the last
+      // transaction was in the past — non-transaction days stay blocked by
+      // the selectableDayPredicate regardless.
+      if (lastDate.isBefore(today)) lastDate = today;
+    }
+
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+      firstDate: firstDate ?? DateTime(2000),
+      lastDate: lastDate ?? DateTime(2100),
+      selectableDayPredicate: _saleDates.isEmpty
+          ? null
+          : (day) => _saleDates.contains(_dateKey(day)),
     );
     if (picked != null && picked != _selectedDate) {
       setState(() => _selectedDate = picked);

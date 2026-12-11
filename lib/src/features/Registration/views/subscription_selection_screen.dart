@@ -95,35 +95,6 @@ class _SubscriptionSelectionScreenState
                   ),
                 ),
               const SizedBox(height: 28),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F0FF),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFF7B61FF), width: 1),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline,
-                      size: 16,
-                      color: Color(0xFF7B61FF),
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Basic is free forever. Choose Premium to get 3 months free, then R500/month.',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF7B61FF),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
               if (_errorMessage != null && !_isLoading)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 16),
@@ -230,6 +201,19 @@ class _TierCard extends StatelessWidget {
                       : const Color(0xFF6C7078),
                 ),
               ),
+              if (tier.code == 'premium' && tier.price > 0) ...[
+                const SizedBox(height: 4),
+                Text(
+                  '3 months free, then R${tier.price.toStringAsFixed(0)}/${tier.billingPeriod == 'monthly' ? 'month' : tier.billingPeriod}',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected
+                        ? Colors.white
+                        : const Color(0xFF7B61FF),
+                  ),
+                ),
+              ],
               const SizedBox(height: 8),
               Text(
                 tier.description,
@@ -272,7 +256,7 @@ class _TierCard extends StatelessWidget {
               if (tier.limits.hasRestrictions) ...[
                 const SizedBox(height: 10),
                 Text(
-                  'Limits',
+                  'Limitations',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
