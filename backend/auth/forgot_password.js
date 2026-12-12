@@ -54,31 +54,42 @@ const PROBE_HOSTS = [
 function probeHost(hostname) {
   return new Promise((resolve) => {
     const https = require('https');
+    const dns = require('dns').promises;
     const started = Date.now();
-    const request = https.request(
-      {
-        hostname,
-        path: '/',
-        method: 'GET',
-        timeout: 8000,
-      },
-      (response) => {
-        response.resume();
-        resolve({ host: hostname, ok: true, status: response.statusCode, ms: Date.now() - started });
-      }
-    );
-    request.on('timeout', () => request.destroy(new Error('timeout')));
-    request.on('error', (error) => {
-      resolve({
-        host: hostname,
-        ok: false,
-        ms: Date.now() - started,
-        name: error.name,
-        message: error.message,
-        code: error.code,
+
+    const finish = (extra) =>
+      resolve({ host: hostname, ms: Date.now() - started, ...extra });
+
+    dns
+      .lookup(hostname, { all: true, verbatim: true })
+      .then((addresses) => {
+        const request = https.request(
+          {
+            hostname,
+            path: '/',
+            method: 'GET',
+            timeout: 8000,
+          },
+          (response) => {
+            response.resume();
+            finish({ ok: true, status: response.statusCode, dns: addresses });
+          }
+        );
+        request.on('timeout', () => request.destroy(new Error('timeout')));
+        request.on('error', (error) => {
+          finish({
+            ok: false,
+            name: error.name,
+            message: error.message,
+            code: error.code,
+            dns: addresses,
+          });
+        });
+        request.end();
+      })
+      .catch((error) => {
+        finish({ ok: false, dnsError: error.message });
       });
-    });
-    request.end();
   });
 }
 
