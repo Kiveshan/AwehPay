@@ -14,16 +14,70 @@ router.get('/debug-credentials', async (req, res) => {
     const token = await credential.getAccessToken();
     res.json({ ok: true, hasToken: !!token });
   } catch (error) {
-    const cause = error.cause || error.response || {};
+    // Dump every own property (Error props are non-enumerable, so
+    // JSON.stringify(error) alone would hide them).
+    const dump = (err, depth = 0) => {
+      if (!err || depth > 4) return null;
+      const out = {};
+      for (const key of Object.getOwnPropertyNames(err)) {
+        if (key === 'stack') continue;
+        const value = err[key];
+        if (value instanceof Error) {
+          out[key] = dump(value, depth + 1);
+        } else if (value && typeof value === 'object') {
+          try {
+            out[key] = JSON.parse(JSON.stringify(value));
+          } catch (_) {
+            out[key] = String(value);
+          }
+        } else {
+          out[key] = value;
+        }
+      }
+      return out;
+    };
+    res.status(500).json({ ok: false, error: dump(error) });
+  }
+});
+
+// TEMPORARY: raw HTTPS probe to the OAuth token endpoint, bypassing the auth
+// libraries entirely. Tells us whether the host can reach Google at all.
+router.get('/debug-connectivity', (req, res) => {
+  const https = require('https');
+  const started = Date.now();
+  const request = https.request(
+    {
+      hostname: 'oauth2.googleapis.com',
+      path: '/token',
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      timeout: 10000,
+    },
+    (response) => {
+      response.resume();
+      res.json({
+        ok: true,
+        status: response.statusCode,
+        ms: Date.now() - started,
+      });
+    }
+  );
+  request.on('timeout', () => {
+    request.destroy(new Error('request timed out'));
+  });
+  request.on('error', (error) => {
     res.status(500).json({
       ok: false,
+      ms: Date.now() - started,
+      name: error.name,
       message: error.message,
       code: error.code,
-      causeMessage: cause.message,
-      causeCode: cause.code,
-      stack: (error.stack || '').split('\n').slice(0, 12),
+      cause: error.cause
+        ? { name: error.cause.name, message: error.cause.message, code: error.cause.code }
+        : undefined,
     });
-  }
+  });
+  request.end('grant_type=client_credentials');
 });
 
 // POST /auth/forgot-password
