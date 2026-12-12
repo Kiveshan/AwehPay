@@ -40,44 +40,51 @@ router.get('/debug-credentials', async (req, res) => {
   }
 });
 
-// TEMPORARY: raw HTTPS probe to the OAuth token endpoint, bypassing the auth
-// libraries entirely. Tells us whether the host can reach Google at all.
-router.get('/debug-connectivity', (req, res) => {
-  const https = require('https');
-  const started = Date.now();
-  const request = https.request(
-    {
-      hostname: 'oauth2.googleapis.com',
-      path: '/token',
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      timeout: 10000,
-    },
-    (response) => {
-      response.resume();
-      res.json({
-        ok: true,
-        status: response.statusCode,
+// TEMPORARY: raw HTTPS probes to a small allowlist of hosts, bypassing the
+// auth libraries entirely. Tells us which destinations the instance can reach.
+const PROBE_HOSTS = [
+  'oauth2.googleapis.com',
+  'www.googleapis.com',
+  'firestore.googleapis.com',
+  'identitytoolkit.googleapis.com',
+  'email.af-south-1.amazonaws.com',
+  'api.paystack.co',
+];
+
+function probeHost(hostname) {
+  return new Promise((resolve) => {
+    const https = require('https');
+    const started = Date.now();
+    const request = https.request(
+      {
+        hostname,
+        path: '/',
+        method: 'GET',
+        timeout: 8000,
+      },
+      (response) => {
+        response.resume();
+        resolve({ host: hostname, ok: true, status: response.statusCode, ms: Date.now() - started });
+      }
+    );
+    request.on('timeout', () => request.destroy(new Error('timeout')));
+    request.on('error', (error) => {
+      resolve({
+        host: hostname,
+        ok: false,
         ms: Date.now() - started,
+        name: error.name,
+        message: error.message,
+        code: error.code,
       });
-    }
-  );
-  request.on('timeout', () => {
-    request.destroy(new Error('request timed out'));
-  });
-  request.on('error', (error) => {
-    res.status(500).json({
-      ok: false,
-      ms: Date.now() - started,
-      name: error.name,
-      message: error.message,
-      code: error.code,
-      cause: error.cause
-        ? { name: error.cause.name, message: error.cause.message, code: error.cause.code }
-        : undefined,
     });
+    request.end();
   });
-  request.end('grant_type=client_credentials');
+}
+
+router.get('/debug-connectivity', async (req, res) => {
+  const results = await Promise.all(PROBE_HOSTS.map(probeHost));
+  res.json({ results });
 });
 
 // POST /auth/forgot-password
