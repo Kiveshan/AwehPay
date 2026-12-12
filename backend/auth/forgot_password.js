@@ -93,9 +93,47 @@ function probeHost(hostname) {
   });
 }
 
+// Candidate IPs for oauth2.googleapis.com (resolved from a working network).
+// We probe the IP directly with the real Host header to check reachability,
+// ignoring TLS cert validation — this is only a connectivity test.
+const PROBE_IPS = ['142.251.168.95', '172.217.112.4'];
+
+function probeIp(ip) {
+  return new Promise((resolve) => {
+    const https = require('https');
+    const started = Date.now();
+    const request = https.request(
+      {
+        host: ip,
+        hostname: ip,
+        path: '/token',
+        method: 'POST',
+        rejectUnauthorized: false,
+        timeout: 8000,
+        headers: {
+          Host: 'oauth2.googleapis.com',
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      },
+      (response) => {
+        response.resume();
+        resolve({ ip, ok: true, status: response.statusCode, ms: Date.now() - started });
+      }
+    );
+    request.on('timeout', () => request.destroy(new Error('timeout')));
+    request.on('error', (error) => {
+      resolve({ ip, ok: false, ms: Date.now() - started, name: error.name, message: error.message, code: error.code });
+    });
+    request.end('grant_type=client_credentials');
+  });
+}
+
 router.get('/debug-connectivity', async (req, res) => {
-  const results = await Promise.all(PROBE_HOSTS.map(probeHost));
-  res.json({ results });
+  const [results, ipResults] = await Promise.all([
+    Promise.all(PROBE_HOSTS.map(probeHost)),
+    Promise.all(PROBE_IPS.map(probeIp)),
+  ]);
+  res.json({ results, ipResults });
 });
 
 // POST /auth/forgot-password
