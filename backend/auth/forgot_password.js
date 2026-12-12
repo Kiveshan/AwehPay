@@ -44,6 +44,7 @@ router.get('/debug-credentials', async (req, res) => {
 // auth libraries entirely. Tells us which destinations the instance can reach.
 const PROBE_HOSTS = [
   'oauth2.googleapis.com',
+  'accounts.google.com',
   'www.googleapis.com',
   'firestore.googleapis.com',
   'identitytoolkit.googleapis.com',
