@@ -152,11 +152,10 @@ class _BusinessInformationScreenState extends State<BusinessInformationScreen> {
       textEditingController: _streetAddressController,
       focusNode: _addressFocusNode,
       optionsBuilder: (textEditingValue) {
-        if (_addressSuggestions.isEmpty) return const Iterable.empty();
-        final query = textEditingValue.text.toLowerCase();
-        return _addressSuggestions.where(
-          (s) => s.label.toLowerCase().contains(query),
-        );
+        // Suggestions are already filtered server-side for the typed query;
+        // re-filtering by the full text here would drop every result whose
+        // label doesn't literally contain everything the user typed.
+        return _addressSuggestions;
       },
       onSelected: _applyAddressSuggestion,
       fieldViewBuilder: (
