@@ -133,7 +133,45 @@ router.get('/debug-connectivity', async (req, res) => {
     Promise.all(PROBE_HOSTS.map(probeHost)),
     Promise.all(PROBE_IPS.map(probeIp)),
   ]);
-  res.json({ results, ipResults });
+
+  // Probe the same endpoint through the other HTTP clients the auth
+  // libraries might use: global fetch (undici) and node-fetch.
+  const clientProbes = {};
+  try {
+    const started = Date.now();
+    const r = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=client_credentials',
+      signal: AbortSignal.timeout(8000),
+    });
+    await r.text();
+    clientProbes.undiciFetch = { ok: true, status: r.status, ms: Date.now() - started };
+  } catch (e) {
+    clientProbes.undiciFetch = {
+      ok: false,
+      ms: undefined,
+      name: e.name,
+      message: e.message,
+      cause: e.cause ? { name: e.cause.name, message: e.cause.message, code: e.cause.code } : undefined,
+    };
+  }
+  try {
+    const nodeFetch = require('node-fetch');
+    const started = Date.now();
+    const r = await nodeFetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'grant_type=client_credentials',
+      timeout: 8000,
+    });
+    await r.text();
+    clientProbes.nodeFetch = { ok: true, status: r.status, ms: Date.now() - started };
+  } catch (e) {
+    clientProbes.nodeFetch = { ok: false, name: e.name, message: e.message, code: e.code };
+  }
+
+  res.json({ results, ipResults, clientProbes });
 });
 
 // POST /auth/forgot-password
