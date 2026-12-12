@@ -5,6 +5,27 @@ const { sendPasswordResetEmail } = require('../email/send_password_reset');
 const router = express.Router();
 const auth = admin.auth();
 
+// TEMPORARY diagnostic endpoint — returns the full underlying error from the
+// Admin SDK credential's token fetch so we can see what "Error while making
+// request" actually is on this host. Remove once the issue is resolved.
+router.get('/debug-credentials', async (req, res) => {
+  try {
+    const credential = admin.app().options.credential;
+    const token = await credential.getAccessToken();
+    res.json({ ok: true, hasToken: !!token });
+  } catch (error) {
+    const cause = error.cause || error.response || {};
+    res.status(500).json({
+      ok: false,
+      message: error.message,
+      code: error.code,
+      causeMessage: cause.message,
+      causeCode: cause.code,
+      stack: (error.stack || '').split('\n').slice(0, 12),
+    });
+  }
+});
+
 // POST /auth/forgot-password
 // Generates a Firebase password-reset link server-side and emails it via SES
 // from our own domain, so users see noreply@awehpay.co.za instead of
